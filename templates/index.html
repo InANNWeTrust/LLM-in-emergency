@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Пульт сортировки вызовов</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v='20260416-1') }}">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-block">
+          <p class="brand-kicker">Пульт оператора</p>
+          <h1>Сортировка обращений</h1>
+          <p class="brand-copy">
+            Выбери режим расчёта, введи описание состояния пациента и сразу получи оценку
+            срочности и вероятного состояния.
+          </p>
+        </div>
+
+        <div class="topbar-meta">
+          <div class="header-chip">
+            <span class="header-label">Рекомендовано</span>
+            <strong id="header-recommended-mode">{{ recommended_service_mode_label }}</strong>
+          </div>
+          <div class="header-chip">
+            <span class="header-label">Активно сейчас</span>
+            <strong id="header-active-model">{{ active_model_name }}</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="panel compose-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Ввод случая</p>
+              <h2>Описание пациента</h2>
+            </div>
+            <div class="live-pill">
+              <span class="live-dot"></span>
+              <span>Локально</span>
+            </div>
+          </div>
+
+          <div class="controls-grid">
+            <label class="field">
+              <span class="field-label">Режим модели</span>
+              <select id="model-mode" name="model_mode">
+                {% for option in model_catalog if option.available %}
+                  <option value="{{ option.id }}" {% if option.id == requested_service_mode %}selected{% endif %}>
+                    {{ option.label }}
+                  </option>
+                {% endfor %}
+              </select>
+            </label>
+
+            <section id="mode-summary" class="mode-summary">
+              <div class="mode-summary-head">
+                <div>
+                  <span id="mode-title" class="mode-title">Авто</span>
+                  <p id="mode-model-name" class="mode-model-name"></p>
+                </div>
+                <span id="mode-recommendation" class="mode-recommendation"></span>
+              </div>
+              <div class="mode-facts">
+                <span id="mode-speed" class="mode-fact"></span>
+                <span id="mode-quality" class="mode-fact"></span>
+              </div>
+              <p id="mode-description" class="mode-description"></p>
+              <p id="mode-quality-note" class="mode-quality-note"></p>
+            </section>
+          </div>
+
+          <div class="sample-grid">
+            <button class="sample-chip" type="button" data-sample="У пациента сильная боль в груди, одышка и холодный пот.">
+              Боль в груди
+            </button>
+            <button class="sample-chip" type="button" data-sample="Ребёнок с высокой температурой, судорогами и выраженной вялостью.">
+              Судороги и температура
+            </button>
+            <button class="sample-chip" type="button" data-sample="После ДТП пациент без сознания, массивное кровотечение.">
+              ДТП и кровотечение
+            </button>
+            <button class="sample-chip" type="button" data-sample="Пациент дезориентирован, слышит голоса, поведение агрессивное.">
+              Психотическое состояние
+            </button>
+          </div>
+
+          <form id="triage-form" class="triage-form">
+            <label class="field" for="complaint-text">
+              <span class="field-label">Текст жалобы</span>
+              <textarea
+                id="complaint-text"
+                name="text"
+                placeholder="Например: пациент жалуется на резкую боль в животе, многократную рвоту и слабость."
+                rows="9"
+              ></textarea>
+            </label>
+
+            <div class="form-actions">
+              <button class="primary-button" type="submit">Оценить</button>
+              <button class="secondary-button" type="button" id="clear-button">Очистить</button>
+            </div>
+          </form>
+
+          <div id="request-state" class="request-state" aria-live="polite"></div>
+        </section>
+
+        <aside class="workspace-side">
+          <section class="panel results-panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">Результат</p>
+                <h2>Ответ системы</h2>
+              </div>
+              <span id="result-mode-badge" class="mode-badge">{{ active_service_mode_label }}</span>
+            </div>
+
+            <p id="service-note" class="service-note">
+              После первого запроса здесь появится итог по выбранному режиму модели.
+            </p>
+
+            <div class="result-grid">
+              <article id="urgency-card" class="result-card result-card-urgency" data-level="unknown">
+                <span class="result-kicker">Срочность</span>
+                <h3 id="urgency-label">Ожидание</h3>
+                <p id="urgency-meta" class="result-meta">Нужен текст жалобы для расчёта.</p>
+                <div id="urgency-scores" class="score-list empty-state">
+                  Здесь появится распределение по уровням срочности.
+                </div>
+              </article>
+
+              <article class="result-card result-card-injury">
+                <span class="result-kicker">Состояние</span>
+                <h3 id="injury-label">Ожидание</h3>
+                <p id="injury-meta" class="result-meta">После запроса появится предполагаемая категория.</p>
+                <div id="injury-scores" class="score-list empty-state">
+                  Здесь появится распределение по вероятным состояниям.
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="panel trace-panel">
+            <div class="trace-head">
+              <div>
+                <p class="panel-kicker">Последний ввод</p>
+                <h3>Текст обращения</h3>
+              </div>
+              <span id="last-model-badge" class="trace-badge">{{ active_model_name }}</span>
+            </div>
+            <p id="request-preview" class="trace-preview">
+              Пока пусто. Вставь описание пациента и запусти оценку.
+            </p>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script>
+      window.APP_BOOTSTRAP = {
+        activeModel: {{ active_model|tojson }},
+        activeModelName: {{ active_model_name|tojson }},
+        activeServiceMode: {{ active_service_mode|tojson }},
+        requestedServiceMode: {{ requested_service_mode|tojson }},
+        recommendedServiceMode: {{ recommended_service_mode|tojson }},
+        modelScores: {{ model_scores|tojson }},
+        modelCatalog: {{ model_catalog|tojson }}
+      };
+    </script>
+    <script src="{{ url_for('static', filename='app.js', v='20260416-1') }}"></script>
+  </body>
+</html>

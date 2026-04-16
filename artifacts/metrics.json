@@ -1,0 +1,6 @@
+{
+  "urgency_accuracy": 0.6842105263157895,
+  "urgency_f1_weighted": 0.6541953310766724,
+  "injury_accuracy": 0.8289473684210527,
+  "injury_f1_weighted": 0.821541032067348
+}
