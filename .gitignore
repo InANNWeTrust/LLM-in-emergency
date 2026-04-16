@@ -1,4 +1,13 @@
 __pycache__/
 .DS_Store
 .ipynb_checkpoints/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+.env
+.env.*
 artifacts/transformers_models/*/pytorch_model.bin
